@@ -1,0 +1,33 @@
+name: Patch Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['apkpatch/**', '.github/workflows/patch-apk.yml']
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download original APK
+        run: |
+          curl -fsSL -o original.apk https://github.com/imengyu/Ballance/releases/download/v1.0.7/Ballance-1.0.7-android.apk
+          unzip -q original.apk 'assets/bin/Data/Managed/*' -d extracted
+      - name: Build patch and apply it
+        run: |
+          M="$PWD/extracted/assets/bin/Data/Managed"
+          dotnet build apkpatch/Patch -c Release -o out/patch -p:Managed="$M"
+          cp out/patch/MuhamedPatch.dll "$M/"
+          dotnet run --project apkpatch/Patcher -c Release -- "$M" "$M/MuhamedPatch.dll"
+          python3 apkpatch/repack.py original.apk "$M" unsigned.apk
+      - name: Align and sign
+        run: |
+          T=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$T/zipalign" -p -f 4 unsigned.apk aligned.apk
+          "$T/apksigner" sign --ks apkpatch/mod.keystore --ks-pass pass:android --out Ballance-Muhamed.apk aligned.apk
+          "$T/apksigner" verify Ballance-Muhamed.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ballance-APK
+          path: Ballance-Muhamed.apk
