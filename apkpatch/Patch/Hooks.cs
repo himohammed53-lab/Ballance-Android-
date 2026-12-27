@@ -85,7 +85,7 @@ namespace MuhamedPatch
       typeof(GamePlayUIControl).GetMethod("ReBuildMobileKeyPad", Any).Invoke(ui, null);
     }
 
-    private static Text MakeButton(Transform parent, string label, Vector2 anchor, Vector2 pos, EventTriggerListener.GameObjectDelegate onClick)
+    private static Text MakeButton(Transform parent, string label, Vector2 anchor, Vector2 pos, GameObjectDelegate onClick)
     {
       var go = new GameObject("MuhamedButton", typeof(RectTransform), typeof(Image));
       go.transform.SetParent(parent, false);
