@@ -3,6 +3,7 @@ using Ballance2.Base;
 using Ballance2.Game;
 using Ballance2.Game.GamePlay;
 using Ballance2.Services;
+using Ballance2.Services.InputManager;
 using Ballance2.Utils;
 using UnityEngine;
 using UnityEngine.UI;
@@ -124,9 +125,60 @@ namespace Ballance2.Menu
 
       //创建键盘
       _CurrentMobileKeyPad = GameUIManager.Instance.InitViewToCanvas(keyPad.prefab, "GameMobileKeypad", false);
+      AddKeypadSwitchButtons(_CurrentMobileKeyPad.transform);
       //当屏幕键盘不显示
       if (!_CurrentMobileKeyPadShow)
         _CurrentMobileKeyPad.gameObject.SetActive(false);
+    }
+
+    // In-game buttons: switch arrows/joystick, and swap the two sides
+    private void AddKeypadSwitchButtons(Transform parent)
+    {
+      AddSwitchButton(parent, "SwitchStick", "JOY / ARROWS", -110, () => ChangeKeypad(true, false));
+      AddSwitchButton(parent, "SwitchSide", "SWAP SIDES", 110, () => ChangeKeypad(false, true));
+    }
+    private void AddSwitchButton(Transform parent, string name, string label, float x, System.Action onClick)
+    {
+      var go = new GameObject(name, typeof(RectTransform), typeof(UnityEngine.UI.Image));
+      go.transform.SetParent(parent, false);
+      var rect = (RectTransform)go.transform;
+      rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1);
+      rect.anchoredPosition = new Vector2(x, -10);
+      rect.sizeDelta = new Vector2(200, 60);
+      go.GetComponent<UnityEngine.UI.Image>().color = new Color(0, 0, 0, 0.45f);
+
+      var textGo = new GameObject("Text", typeof(RectTransform), typeof(UnityEngine.UI.Text));
+      textGo.transform.SetParent(go.transform, false);
+      var textRect = (RectTransform)textGo.transform;
+      textRect.anchorMin = Vector2.zero;
+      textRect.anchorMax = Vector2.one;
+      textRect.sizeDelta = Vector2.zero;
+      var text = textGo.GetComponent<UnityEngine.UI.Text>();
+      text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+      text.fontSize = 24;
+      text.alignment = TextAnchor.MiddleCenter;
+      text.color = Color.white;
+      text.text = label;
+
+      EventTriggerListener.Get(go).onClick = (_) => onClick();
+    }
+    private void ChangeKeypad(bool toggleStick, bool swapSides)
+    {
+      var settings = GameSettingsManager.GetSettings(GamePackageManager.SYSTEM_PACKAGE_NAME);
+      var current = settings.GetString(SettingConstants.SettingsControlKeypad);
+      // "Left"/"Right" is the side of the arrows or joystick; camera buttons are on the other side
+      var joy = current == "BaseJoyLeft" || current == "BaseJoyRight";
+      var right = current != "BaseLeft" && current != "BaseJoyLeft";
+      if (toggleStick) joy = !joy;
+      if (swapSides) right = !right;
+      settings.SetString(SettingConstants.SettingsControlKeypad, (joy ? "BaseJoy" : "Base") + (right ? "Right" : "Left"));
+
+      // Release anything held so the ball does not keep rolling
+      var ball = GamePlayManager.Instance.BallManager;
+      ball.KeyStateForward = ball.KeyStateBack = ball.KeyStateLeft = ball.KeyStateRight = false;
+      ball.FlushBallPush();
+
+      ReBuildMobileKeyPad();
     }
 
     /// <summary>

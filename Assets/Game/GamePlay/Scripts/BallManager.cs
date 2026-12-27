@@ -741,6 +741,9 @@ namespace Ballance2.Game.GamePlay
                         _ActiveCurrentBall();
                         _PhysicsOrDePhysicsCurrentBall(true);
                         CamManager.SetCamLook(true);
+                        // The camera must track the ball, even if something retargeted it while the ball was already active
+                        if (currentActiveBall != null && CamManager.Target != currentActiveBall.ball.transform)
+                            CamManager.SetTarget(currentActiveBall.ball.transform, true);
                         CamManager.SetCamFollow(true);
                         _SetStateDebugStatus("Control");
                         break;

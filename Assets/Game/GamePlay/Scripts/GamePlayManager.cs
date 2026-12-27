@@ -548,6 +548,8 @@ namespace Ballance2.Game.GamePlay
             GamePlayUIControl.Instance.SetPointText(this.CurrentPoint);
             //进入第一小节
             SectorManager.SetCurrentSector(1);
+            // Clear any ball left active by a pending callback from before the restart
+            BallManager.SetControllingStatus(BallControlStatus.NoControl);
             //设置初始球
             BallManager.SetCurrentBall(this.StartBall);
             BallManager.CanControllCamera = true;

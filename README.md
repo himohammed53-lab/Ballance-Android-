@@ -214,3 +214,11 @@ Level previewer
 * https://github.com/yasirkula/UnityRuntimeSceneGizmo
 * https://github.com/yasirkula/UnityRuntimeInspector
 * https://github.com/yasirkula/UnitySimpleFileBrowser
+
+## This fork
+
+Original project by imengyu (GPL-3.0).
+
+Project Owner & Creator: Muhamed Alzarqi
+AI Programming Assistant: Claude (Anthropic)
+Created through human-AI collaboration
