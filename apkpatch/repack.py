@@ -1,4 +1,4 @@
-import sys, zipfile
+import json, sys, zipfile
 src, managed, out = sys.argv[1:]
 with zipfile.ZipFile(src) as a, zipfile.ZipFile(out, "w") as b:
     for info in a.infolist():
@@ -7,6 +7,11 @@ with zipfile.ZipFile(src) as a, zipfile.ZipFile(out, "w") as b:
             continue
         if n in ("assets/bin/Data/Managed/Assembly-CSharp.dll",):
             data = open(f"{managed}/Assembly-CSharp.dll", "rb").read()
+        elif n == "assets/bin/Data/ScriptingAssemblies.json":
+            listing = json.loads(a.read(info))
+            listing["names"].append("MuhamedPatch.dll")
+            listing["types"].append(16)
+            data = json.dumps(listing).encode()
         else:
             data = a.read(info)
         b.writestr(info, data)
