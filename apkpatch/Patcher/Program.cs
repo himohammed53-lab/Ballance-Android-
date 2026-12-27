@@ -13,8 +13,8 @@ var hooks = patch.MainModule.GetType("MuhamedPatch.Hooks");
 
 Hook("Ballance2.Game.GamePlay.GamePlayManager", "_InitAndStart", "BeforeStart", true);
 Hook("Ballance2.Game.GamePlay.BallManager", "_FlushCurrentBallAllStatus", "FixCamera", false);
-Hook("Ballance2.Menu.GamePlayUIControl", "ReBuildMobileKeyPad", "AddToggle", false);
-Hook("Ballance2.Menu.MobileControlSettingsUIControl", "Start", "AddSwap", false);
+Hook("Ballance2.Menu.GamePlayUIControl", "ReBuildMobileKeyPad", "BuildControls", false);
+Hook("Ballance2.Menu.MobileControlSettingsUIControl", "Start", "AddSettings", false);
 game.Write(path);
 
 void Hook(string type, string method, string hook, bool atStart)
